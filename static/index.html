@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>校园器材借还系统</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="layout topbar-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        校园器材借还系统
+      </a>
+      <a class="docs-link" href="/docs">API 文档 <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main class="layout">
+    <div class="page-heading">
+      <h1>器材管理</h1>
+      <button id="register" class="button primary" type="button"><span aria-hidden="true">＋</span> 登记器材</button>
+    </div>
+
+    <dl class="summary" aria-label="器材概况">
+      <div class="metric"><dt>全部器材</dt><dd id="total-count">—</dd></div>
+      <div class="metric"><dt><span class="dot available" aria-hidden="true"></span>可借</dt><dd id="available-count">—</dd></div>
+      <div class="metric"><dt><span class="dot borrowed" aria-hidden="true"></span>借出中</dt><dd id="borrowed-count">—</dd></div>
+    </dl>
+
+    <section class="inventory" aria-labelledby="inventory-title">
+      <div class="toolbar">
+        <h2 id="inventory-title">器材列表</h2>
+        <div class="tools">
+          <label class="sr-only" for="search">搜索器材</label>
+          <input id="search" type="search" placeholder="搜索编号、名称或分类">
+          <label class="sr-only" for="status-filter">借用状态</label>
+          <select id="status-filter">
+            <option value="all">全部状态</option>
+            <option value="available">可借</option>
+            <option value="borrowed">借出中</option>
+          </select>
+          <button id="reload" class="button secondary" type="button">刷新</button>
+        </div>
+      </div>
+      <p class="notice" id="notice" role="status" hidden></p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th scope="col">器材</th><th scope="col">编号</th><th scope="col">状态</th><th scope="col">操作</th></tr></thead>
+          <tbody id="inventory-rows"></tbody>
+        </table>
+      </div>
+      <p id="empty" class="empty">正在读取器材列表…</p>
+    </section>
+  </main>
+
+  <template id="equipment-row">
+    <tr>
+      <th scope="row"><span class="item-name"></span><span class="item-category"></span></th>
+      <td><span class="asset-code"></span></td>
+      <td><span class="badge"><span class="dot" aria-hidden="true"></span><span class="status-text"></span></span></td>
+      <td><div class="row-actions"><button class="button secondary loan-action" type="button"></button><button class="button quiet history-action" type="button">借还记录</button></div></td>
+    </tr>
+  </template>
+
+  <dialog id="action-dialog" aria-labelledby="action-title">
+    <div class="dialog-header">
+      <h2 id="action-title"></h2>
+      <button class="button quiet" type="button" data-dismiss="action-dialog" aria-label="关闭">×</button>
+    </div>
+    <p id="action-context" class="supporting" hidden></p>
+    <form id="action-form">
+      <div id="registration-fields" class="fields">
+        <label>器材编号<input name="asset_code" maxlength="30" placeholder="例如 CAM-005" required></label>
+        <label>器材名称<input name="name" maxlength="100" required></label>
+        <label>分类<input name="category" maxlength="40" required></label>
+      </div>
+      <div id="borrow-fields" class="fields" hidden>
+        <label>借用人<input name="borrower" maxlength="80" required></label>
+      </div>
+      <p id="form-error" class="form-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button class="button secondary" type="button" data-dismiss="action-dialog">取消</button>
+        <button id="submit-action" class="button primary" type="submit"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="history-dialog" aria-labelledby="history-title">
+    <div class="dialog-header">
+      <h2 id="history-title">借还记录</h2>
+      <button class="button quiet" type="button" data-dismiss="history-dialog" aria-label="关闭">×</button>
+    </div>
+    <p id="history-context" class="supporting"></p>
+    <p id="history-status" class="empty" role="status"></p>
+    <ul id="history-entries" class="history-list"></ul>
+  </dialog>
+</body>
+</html>
